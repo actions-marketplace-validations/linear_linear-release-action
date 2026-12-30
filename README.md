@@ -34,11 +34,14 @@ steps:
   - uses: actions/checkout@v4
     with:
       fetch-depth: 0 # Required for commit history
+      filter: blob:none # Fetch file contents on demand
 
   - uses: linear/linear-release-action@v0
     with:
       access_key: ${{ secrets.LINEAR_ACCESS_KEY }}
 ```
+
+`fetch-depth: 0` with `filter: blob:none` makes a blobless clone: it keeps the full commit history the action scans, while Git fetches file contents only when they're needed. This keeps checkouts fast on large repositories.
 
 ### AI-assisted setup
 
@@ -73,8 +76,8 @@ Once installed, run it from your AI agent with `/linear-release-setup` (or just 
 | `dry_run`       | No       | `false`  | When `true`, scan commits and call read-only Linear APIs but skip the create/update mutations. Logs the action that would have been taken; no release is created or modified.                                                  |
 | `log_level`     | No       |          | Log verbosity: `quiet` or `verbose`. Omit for default output.                                                                                                                                                                 |
 | `timeout`       | No       | `60`     | Maximum time in seconds to wait for the command to complete                                                                                                                                                                   |
-| `cli_version`   | No       | `v0.18.0` | Linear Release CLI version to install                                                                                                                                                                                         |
-| `github_token`  | No       | `${{ github.token }}` | GitHub token used to authenticate the CLI download. Authenticating avoids the low anonymous rate limit that can fail on busy or shared runners. Defaults to the workflow's automatic token; pass your own token to use a higher rate limit. |
+| `cli_version`   | No       | `v0.18.4` | Linear Release CLI version to install                                                                                                                                                                                         |
+| `github_token`  | No       | `${{ github.token }}` on github.com | github.com token used to authenticate the CLI download. Authenticating avoids the low anonymous rate limit that can fail on busy or shared runners. Defaults to the workflow's automatic token; pass your own token to use a higher rate limit. On GitHub Enterprise the automatic token isn't valid for github.com, so the download is anonymous unless you pass a github.com token. If anonymous requests hit the rate limit, pass a fine-grained personal access token with no permissions. |
 
 ## Outputs
 
